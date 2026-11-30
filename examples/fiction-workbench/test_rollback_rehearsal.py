@@ -41,6 +41,35 @@ class RollbackTest(unittest.TestCase):
             self.s.restore('r1', expected_current='r2')
         self.assertEqual(self.s.snapshot(), before)
 
+    def test_restored_equal_content_does_not_revalidate_old_proposal(self):
+        first = self.s.propose('r1', {'P-02': 'First change.'}, ['P-02'], 'first?')
+        old = self.s.propose('r1', {'P-02': 'Alternative change.'}, ['P-02'], 'alternative?')
+        self.s.accept(first['id'], approved=True)
+        before = self.s.snapshot()
+        with self.assertRaises(Conflict):
+            self.s.accept(old['id'], approved=True)
+        self.assertEqual(self.s.snapshot(), before)
+        self.s.restore('r1', expected_current='r2')
+        reopened = Sandbox(self.temp.name)
+        self.assertEqual(reopened.snapshot()['revisions'][-1]['content'], self.a)
+        queue = reopened.review_queue()
+        self.assertEqual([(p['id'], p['review_state'], p['question']) for p in queue],
+                         [(old['id'], 'needs comparison', 'alternative?')])
+        self.assertEqual(queue[0]['status'], 'pending')
+        before = reopened.snapshot()
+        with self.assertRaises(Conflict):
+            reopened.accept(old['id'], approved=True)
+        self.assertEqual(reopened.snapshot(), before)
+        new = reopened.propose('r3', old['changes'], old['affected'], old['question'])
+        self.assertEqual(reopened.review_queue()[-1]['review_state'], 'reviewable')
+        self.assertEqual(reopened.accept(new['id'], approved=True), 'r4')
+        after = reopened.snapshot()
+        self.assertEqual(after['revisions'][-1]['content']['P-02'], old['changes']['P-02'])
+        self.assertEqual(after['proposals'][1], before['proposals'][1])
+        with self.assertRaises(Conflict):
+            reopened.accept(old['id'], approved=True)
+        self.assertEqual(reopened.snapshot(), after)
+
     def test_reveal_and_reopen_preserve_events_and_pending(self):
         old = "Reveal order: the damaged stair and key appear first; the unmoving bolt follows; only then does the witness's lamp appear."
         new = "Reveal order: the witness's lamp appears first; then the damaged stair and key; the unmoving bolt follows."

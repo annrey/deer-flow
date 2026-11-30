@@ -46,6 +46,12 @@ class Sandbox:
     def snapshot(self):
         return self.transact(lambda data: (copy.deepcopy(data), None))
 
+    def review_queue(self):
+        data = self.snapshot()
+        current = data['revisions'][-1]['id']
+        return [dict(p, review_state=('reviewable' if p['baseline'] == current else 'needs comparison'))
+                for p in data['proposals'] if p['status'] == 'pending']
+
     def propose(self, baseline, changes, affected, question):
         def op(data):
             if data['revisions'][-1]['id'] != baseline:
@@ -117,17 +123,25 @@ def main():
             print('Stale proposal refusal:', exc)
         print('Restore prior content as new revision:', s.restore('r1', expected_current='r2'))
         print('r1 == r3 content:', s.snapshot()['revisions'][0]['content'] == s.snapshot()['revisions'][-1]['content'])
+        print('Reopened after restore:', [(p['id'], p['review_state'], p['question']) for p in Sandbox(root).review_queue()])
+        print('Compare old proposal against restored content:'); print(s.preview(stale))
+        retry = s.propose('r3', stale['changes'], stale['affected'], stale['question'])
+        print('New proposal on current baseline:', retry['id'])
+        print('Explicit simulated author approval:', s.accept(retry['id'], approved=True))
+        try:
+            s.accept(stale['id'], approved=True)
+        except Conflict as exc:
+            print('Old proposal remains refused:', exc)
         # Separate reveal-order exercise: event sequence and manuscript stay fixed.
         current = s.snapshot()['revisions'][-1]['content']
         old = 'Reveal order: the damaged stair and key appear first; the unmoving bolt follows; only then does the witness\'s lamp appear.'
         new = 'Reveal order: the witness\'s lamp appears first; then the damaged stair and key; the unmoving bolt follows.'
-        reveal = s.propose('r3', {'S-01': current['S-01'].replace(old, new), 'CH-01': current['CH-01'] + ' Candidate reveal order is tracked in S-01.'}, ['CH-01', 'S-01', 'P-01', 'P-02', 'P-03', 'Q-01'], 'Would the lamp first change the question?')
+        reveal = s.propose('r4', {'S-01': current['S-01'].replace(old, new), 'CH-01': current['CH-01'] + ' Candidate reveal order is tracked in S-01.'}, ['CH-01', 'S-01', 'P-01', 'P-02', 'P-03', 'Q-01'], 'Would the lamp first change the question?')
         print('\n[reveal candidate; events and paragraph text held fixed]'); print(s.preview(reveal))
-        reopened = Sandbox(root).snapshot()
-        print('Reopened pending:', [(p['id'], p['question']) for p in reopened['proposals'] if p['status'] == 'pending'])
+        print('Reopened pending:', [(p['id'], p['review_state'], p['question']) for p in Sandbox(root).review_queue()])
         print('Explicit simulated author approval:', s.accept(reveal['id'], approved=True))
         try:
-            s.restore('r1', expected_current='r3')
+            s.restore('r1', expected_current='r4')
         except Conflict as exc:
             print('Concurrent-change refusal:', exc)
 
