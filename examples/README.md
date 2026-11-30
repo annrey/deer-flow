@@ -110,3 +110,8 @@ checker does not import the extension, call `install()`, install the extension, 
 change deployment configuration. Registration/configuration behavior and the
 `@extension` version marker are verified when loading the plugin; continue to run
 the package tests and the installed feature after packaging checks pass.
+
+## Workflow examples that need no extension
+
+- [Fiction workbench](fiction-workbench/README.md): a project shelf, one
+  installable Skill, and synthetic checks from book planning to paragraph review.
