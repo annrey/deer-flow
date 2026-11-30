@@ -60,6 +60,19 @@ class SimulationTest(unittest.TestCase):
         self.assertIn("retired attachment: " + old, s.compare_history())
         self.assertEqual(Simulation(self.index, None, old).compare_history(), UNKNOWN)
 
+    def test_trace_links_every_scale_and_stops_for_missing_or_stale_parent(self):
+        s = Simulation(self.index, self.draft)
+        trace = s.trace()
+        for anchor in ('B-01', 'V-01', 'CH-01', 'S-01', 'REL-01', 'SEED-01', 'Q-01'):
+            self.assertIn(anchor, trace)
+        self.assertIn('draft-r2 P-01–P-03', trace)
+        self.assertIn('author decision pending', trace)
+        self.assertEqual(Simulation(self.index.replace('## CH-01', '## CH-99'), self.draft).trace(), UNKNOWN)
+        stale = self.index.replace('Current working arrangement, index-r3', 'Current working arrangement, index-r1')
+        self.assertEqual(Simulation(stale, self.draft).trace(), UNKNOWN)
+        self.assertIn('Q-01 (open)', Simulation(self.index, self.draft).handoff())
+        self.assertEqual(s.draft, self.draft)
+
     def test_fixture_changes_are_not_prerecorded_answers(self):
         changed = self.draft.replace('independent witness', 'unrelated observer')
         s = Simulation(self.index, changed)

@@ -2,6 +2,10 @@
 
 Use this [optional workflow](../../docs/guide/fiction-workbench.md) for a Project spanning a book, its volumes, and its newest revisions. This example does not need a custom extension.
 
+## Start with the question
+
+Choose the relevant scale and action in the [workbench guide](../../docs/guide/fiction-workbench.md#choose-a-starting-point). For a concrete path, read [P-02 and its neighbors](fixtures/current-draft.md), then follow S-01 → CH-01 → V-01 → B-01 in the [current index](fixtures/current-index.md); Q-01 records an open consequence. Ask for a diagnosis, a candidate comparison, or a handoff explicitly. For a local, deterministic demonstration run the offline rehearsal below; it is not an agent or model session.
+
 ## Package and try
 
 From the repository root, with Python and PyYAML available:

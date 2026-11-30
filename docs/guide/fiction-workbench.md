@@ -2,15 +2,21 @@
 
 This opt-in example supports a long manuscript from series planning to close reading. DeerFlow Projects supply shared instructions and source documents; one user-selected Skill helps decide what to read and how far to change. The author still decides what becomes part of the story. No backend extension, vector database, background agent, or new tool is required.
 
-## Organize the work at three scales
+## Choose a starting point
 
-| Scale | Working material | Decisions to keep visible |
-| --- | --- | --- |
-| Book or series | A sparse story map and stable anchors for events, characters, factions, and rules | What changes across volumes; what happened versus when a narrator or character finds out. Leave distant events unresolved where useful. |
-| Volume | Opening situation, linked turning points, ending candidates, and outgoing consequences | Who chooses what, who must react, and what cannot be restored. A chapter discovery can send you back here. |
-| Chapter, scene, and passage | A short scene sketch, optional inspiration notes, and original/candidate comparisons | Where the chapter starts, what changes, which viewpoint knows what, and the paragraph or scene boundary that carries the effect. |
+Start wherever the question is: a book choice, a chapter arrangement, or a single paragraph. The following are prompts for the minimum useful context, not mandatory forms. An unknown parent is a reason to name the gap, not to invent one. Read cited revisions and anchors rather than relying on an index summary.
 
-Maintain a current-source index and an author decision record. Use stable IDs independent of chapter numbering. The index points to document revision and heading or paragraph anchor; it is not a substitute for reading the passage. Mark material as current, candidate, retired, or external. A candidate being discussed or used in a trial edit does not promote it. Keep the old version when changing the index.
+| Scale | Need and read | Useful output | Return upward when |
+| --- | --- | --- | --- |
+| Book | The central promise or question; read the current book spine and decisions. | A few consequences or competing directions, marked candidate until accepted. | A volume's choice no longer serves the promise. |
+| Volume | Opening, turning choice and unsettled outcome; read the book spine and current volume sketch. | A causal route and outgoing consequences, including unresolved endings. | A chapter changes a turning choice or makes its setup impossible. |
+| Chapter | Entry, exit and change in the reader's question; read the volume turn and relevant scene sketches. | A provisional sequence of scenes and reveal order. | The scene's outcome changes the chapter turn or exposes missing volume setup. |
+| Scene | Viewpoint, immediate aim, obstacle and consequence; read neighboring scenes, relevant relationships and rules. | A short event/reveal sketch, or a diagnosed gap. | The actual action changes the chapter's causal or reveal sequence. |
+| Paragraph | Selected original and neighbors; read its scene aim, event and reveal context. | A precise reading observation; only on explicit request, an original/candidate comparison. | The issue comes from action, knowledge or timing rather than local wording. |
+
+For a concrete round trip, start with [Bell House P-02](../../examples/fiction-workbench/fixtures/current-draft.md): its [current index](../../examples/fiction-workbench/fixtures/current-index.md) links S-01 → CH-01 → V-01 → B-01. Read R-01 before answering about the independent witness or emergency exceptions. P-02 might invite a premature inference: Q-01 records the possibility and the affected scene, chapter, volume and book questions as pending. It does not rewrite the rule or choose an ending. Trace back down before applying an author-approved change.
+
+Keep a compact current-source index and author decisions with stable IDs independent of chapter numbering. Point to revisions and anchors; mark current, candidate, retired, external, and unresolved conflicts distinctly. Track a relationship only as far as its evidence supports it; connect world rules to their source and affected choices, and connect a planted detail to a proposed reveal without claiming the payoff is accepted. When current sources conflict or a referenced revision is unavailable, report **Unknown**, identify the missing link, and stop dependent drafting. Keep the old version when the author changes a decision.
 
 ## Work from the actual request
 

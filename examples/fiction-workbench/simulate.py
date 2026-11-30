@@ -50,7 +50,7 @@ class Simulation:
     def endings(self):
         self.read_index()
         text = section(self.index, 'V-01')
-        return (f'index-r2 V-01 (candidates): {text}\n'
+        return (f'index-r3 V-01 (candidates): {text}\n'
                 'Simulation dependency questions: A — how would limited witness authority be established? '
                 'B — how would the bridge loss follow from the unchanged arrangement?') if text else UNKNOWN
 
@@ -79,6 +79,23 @@ class Simulation:
             return 'No punctuation candidate available.'
         return f'draft-r2 P-02 before: {before}\ndraft-r2 P-02 candidate: {after}'
 
+    def trace(self):
+        if self.read_passage() == UNKNOWN:
+            return UNKNOWN
+        index_revision = re.search(r"^Revision: (index-r\d+)", self.index, re.M)
+        anchors = ("B-01", "V-01", "CH-01", "S-01", "REL-01", "SEED-01", "Q-01")
+        entries = {anchor: section(self.index, anchor) for anchor in anchors}
+        if not index_revision or any(not value for value in entries.values()):
+            return UNKNOWN
+        revision = index_revision.group(1)
+        if any(revision not in entries[a] for a in ("CH-01", "S-01")):
+            return UNKNOWN
+        if not all(token in entries["CH-01"] for token in ("B-01", "V-01", "S-01", "draft-r2")):
+            return UNKNOWN
+        if not all(token in entries["S-01"] for token in ("CH-01", "draft-r2", "P-01", "P-03")):
+            return UNKNOWN
+        return "\n".join(f"{revision} {anchor}: {entries[anchor]}" for anchor in anchors)
+
     def handoff(self):
         if not self.open_draft() or self.rule() == UNKNOWN:
             return UNKNOWN
@@ -89,7 +106,10 @@ class Simulation:
                 or f'revision {draft_revision.group(1)}' not in passage
                 or not all(section(self.draft, a) for a in ('P-01', 'P-02', 'P-03'))):
             return UNKNOWN
-        return f'{self.rule()}\nindex-r2 V-01: {volume}\nindex-r2 C-01: {passage}'
+        issue = section(index, 'Q-01')
+        if not issue or self.trace() == UNKNOWN:
+            return UNKNOWN
+        return f'{self.rule()}\nindex-r3 V-01: {volume}\nindex-r3 C-01: {passage}\nindex-r3 Q-01 (open): {issue}'
 
 
 def main():
@@ -104,11 +124,14 @@ def main():
     print('\n[actual fixture reads]', ', '.join(sim.reads))
     print('[rule]', sim.rule())
     print('\n[explicit historical comparison]\n' + sim.compare_history())
+    print('\n[book to paragraph / reverse trace]\n' + sim.trace())
     print('\n[analysis only]\n' + sim.read_passage())
     print('\n[trial with explicit permission]\n' + sim.trial(True))
     print('\n[new session handoff]\n' + Simulation(index, draft).handoff())
     print('\n[missing source]', Simulation(index).handoff())
     print('[version conflict]', Simulation(index, draft.replace('Revision: draft-r2', 'Revision: draft-r1')).handoff())
+    print('[missing parent]', Simulation(index.replace('## CH-01', '## CH-99'), draft).trace())
+    print('[stale parent]', Simulation(index.replace('Current working arrangement, index-r3', 'Current working arrangement, index-r1'), draft).trace())
 
 
 if __name__ == '__main__':
