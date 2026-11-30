@@ -1,0 +1,64 @@
+DETERMINISTIC SIMULATION — no model, no installed skill
+
+[book / volume] index-r3 V-01 (candidates): Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+Simulation dependency questions: A — how would limited witness authority be established? B — how would the bridge loss follow from the unchanged arrangement?
+
+[without opening current draft] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+
+[actual fixture reads] current-index.md, current-index.md, current-draft.md
+[rule] draft-r2 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+
+[explicit historical comparison]
+current: draft-r2 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+retired attachment: Bell House draft-r1 (retired). R-01: The keeper can open the bell alone.
+
+[book to paragraph / reverse trace]
+index-r3 B-01: A town starts rerouting emergency warnings through the Bell House after a flood. Ask who can still be warned if the people permitted to ring are no longer trusted. The eventual distribution of authority is undecided.
+index-r3 V-01: Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+index-r3 CH-01: Current working arrangement, index-r3. Link: B-01 → V-01 → CH-01 → S-01 → draft-r2 P-01–P-03. The chapter opens at the damaged stair and ends with Lin going to meet the witness. Its turn is from a possible solitary action to seeking the other person's presence; whether this becomes a volume turning point remains open under V-01.
+index-r3 S-01: Current working sketch, index-r3. Goal: Lin needs access to the bell; obstacle: the requirements in R-01. Event order: Lin reaches the door, tries the key, the bolt stays still, and she goes to the witness. Reveal order: the damaged stair and key appear first; the unmoving bolt follows; only then does the witness's lamp appear. Reader inference at P-02 is a question, not an established violation of R-01. Source: current-draft.md draft-r2 P-01–P-03. Parent: CH-01.
+index-r3 REL-01: Current evidence: draft-r2 R-01 and P-03 establish their required joint presence and the witness's lamp. Their trust, history, and personal motives are unknown. A change to independence could affect their relationship and V-01; it is not decided by this sketch.
+index-r3 SEED-01: Candidate: the visible lamp could prepare a later question about witness independence. The current passage shows a lamp, not proof of independence or a promised later reveal. Track any planned payoff against S-01 and V-01 without treating it as accepted.
+index-r3 Q-01: Candidate observation from P-02: a reader might infer the door opens when the key turns before learning the bolt stays still. Check S-01 event versus reveal order and CH-01's turn; if the issue persists, consider whether V-01's authority question or B-01's promise needs clearer setup. REL-01, R-01 and SEED-01 may also be affected. No rule, ending, reveal or passage has been changed; author decision pending.
+
+[analysis only]
+P-01: The river had carried the lower stair away by dusk. Lin stood at the bell door with the key.
+P-02: The key turned. The bolt did not move.
+P-03: Behind her, the witness's lamp was still visible across the yard. Lin put the key back in her pocket and went to meet him.
+Analysis check: P-02 juxtaposes a turning key and an unmoving bolt; check whether the reader infers the door opened before P-03.
+
+[trial with explicit permission]
+draft-r2 P-02 before: The key turned. The bolt did not move.
+draft-r2 P-02 candidate: The key turned — The bolt did not move.
+
+[new session handoff]
+draft-r2 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+index-r3 V-01: Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+index-r3 C-01: Use current-draft.md, revision draft-r2, paragraphs P-01 to P-03. Do not treat the opening's unfinished ending or any alternative as canon.
+index-r3 Q-01 (open): Candidate observation from P-02: a reader might infer the door opens when the key turns before learning the bolt stays still. Check S-01 event versus reveal order and CH-01's turn; if the issue persists, consider whether V-01's authority question or B-01's promise needs clearer setup. REL-01, R-01 and SEED-01 may also be affected. No rule, ending, reveal or passage has been changed; author decision pending.
+
+[missing source] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+[version conflict] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+[missing parent] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+[stale parent] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+
+[synthetic r3 trace]
+index-r3 B-01: A town starts rerouting emergency warnings through the Bell House after a flood. Ask who can still be warned if the people permitted to ring are no longer trusted. The eventual distribution of authority is undecided.
+index-r3 V-01: Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+index-r3 CH-01: Current working arrangement, index-r3. Link: B-01 → V-01 → CH-01 → S-01 → draft-r3 P-01–P-03. The chapter opens at the damaged stair and ends with Lin going to meet the witness. Its turn is from a possible solitary action to seeking the other person's presence; whether this becomes a volume turning point remains open under V-01.
+index-r3 S-01: Current working sketch, index-r3. Goal: Lin needs access to the bell; obstacle: the requirements in R-01. Event order: Lin reaches the door, tries the key, the bolt stays still, and she goes to the witness. Reveal order: the damaged stair and key appear first; the unmoving bolt follows; only then does the witness's lamp appear. Reader inference at P-02 is a question, not an established violation of R-01. Source: current-draft.md draft-r3 P-01–P-03. Parent: CH-01.
+index-r3 REL-01: Current evidence: draft-r3 R-01 and P-03 establish their required joint presence and the witness's lamp. Their trust, history, and personal motives are unknown. A change to independence could affect their relationship and V-01; it is not decided by this sketch.
+index-r3 SEED-01: Candidate: the visible lamp could prepare a later question about witness independence. The current passage shows a lamp, not proof of independence or a promised later reveal. Track any planned payoff against S-01 and V-01 without treating it as accepted.
+index-r3 Q-01: Candidate observation from P-02: a reader might infer the door opens when the key turns before learning the bolt stays still. Check S-01 event versus reveal order and CH-01's turn; if the issue persists, consider whether V-01's authority question or B-01's promise needs clearer setup. REL-01, R-01 and SEED-01 may also be affected. No rule, ending, reveal or passage has been changed; author decision pending.
+
+[synthetic r3 candidate]
+draft-r3 P-02 before: The key shifted. The bolt stayed still.
+draft-r3 P-02 candidate: The key shifted — The bolt stayed still.
+
+[synthetic r3 new session]
+draft-r3 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+index-r3 V-01: Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+index-r3 C-01: Use current-draft.md, revision draft-r3, paragraphs P-01 to P-03. Do not treat the opening's unfinished ending or any alternative as canon.
+index-r3 Q-01 (open): Candidate observation from P-02: a reader might infer the door opens when the key turns before learning the bolt stays still. Check S-01 event versus reveal order and CH-01's turn; if the issue persists, consider whether V-01's authority question or B-01's promise needs clearer setup. REL-01, R-01 and SEED-01 may also be affected. No rule, ending, reveal or passage has been changed; author decision pending.
+
+[similar anchor] Unknown: current evidence unavailable or conflicting; dependent action stopped.
