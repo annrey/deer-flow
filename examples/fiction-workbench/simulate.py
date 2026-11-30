@@ -7,7 +7,7 @@ UNKNOWN = 'Unknown: current evidence unavailable or conflicting; dependent actio
 
 
 def section(text, anchor):
-    match = re.search(r'^## ' + re.escape(anchor) + r'(?:[^\n]*)\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    match = re.search(r'^## ' + re.escape(anchor) + r'(?:[ \t]+[^\n]*)?\n(.*?)(?=^## |\Z)', text, re.M | re.S)
     return match.group(1).strip() if match else None
 
 
@@ -59,7 +59,7 @@ class Simulation:
             return UNKNOWN
         passage_entry = section(self.index, 'C-01') or ''
         revision = re.search(r'^Revision: (draft-r\d+)', self.draft, re.M)
-        if not revision or f'revision {revision.group(1)}' not in passage_entry:
+        if not revision or not re.search(r'\brevision ' + re.escape(revision.group(1)) + r'(?![\w-])', passage_entry):
             return UNKNOWN
         parts = [section(self.draft, f'P-0{i}') for i in range(1, 4)]
         if not all(parts):
@@ -77,7 +77,8 @@ class Simulation:
         after = before.replace('. ', ' — ', 1)
         if after == before:
             return 'No punctuation candidate available.'
-        return f'draft-r2 P-02 before: {before}\ndraft-r2 P-02 candidate: {after}'
+        revision = re.search(r'^Revision: (draft-r\d+)', self.draft, re.M).group(1)
+        return f'{revision} P-02 before: {before}\n{revision} P-02 candidate: {after}'
 
     def trace(self):
         if self.read_passage() == UNKNOWN:
@@ -88,11 +89,14 @@ class Simulation:
         if not index_revision or any(not value for value in entries.values()):
             return UNKNOWN
         revision = index_revision.group(1)
-        if any(revision not in entries[a] for a in ("CH-01", "S-01")):
+        if any(not re.search(r"(?<![\w-])" + re.escape(revision) + r"(?![\w-])", entries[a]) for a in ("CH-01", "S-01")):
             return UNKNOWN
-        if not all(token in entries["CH-01"] for token in ("B-01", "V-01", "S-01", "draft-r2")):
+        draft_revision = re.search(r"^Revision: (draft-r\d+)", self.draft, re.M).group(1)
+        def contains(entry, token):
+            return re.search(r"(?<![\w-])" + re.escape(token) + r"(?![\w-])", entry) is not None
+        if not all(contains(entries["CH-01"], token) for token in ("B-01", "V-01", "S-01", draft_revision)):
             return UNKNOWN
-        if not all(token in entries["S-01"] for token in ("CH-01", "draft-r2", "P-01", "P-03")):
+        if not all(contains(entries["S-01"], token) for token in ("CH-01", draft_revision, "P-01", "P-03")):
             return UNKNOWN
         return "\n".join(f"{revision} {anchor}: {entries[anchor]}" for anchor in anchors)
 
@@ -103,7 +107,7 @@ class Simulation:
         volume, passage = section(index, 'V-01'), section(index, 'C-01')
         draft_revision = re.search(r'^Revision: (draft-r\d+)', self.draft, re.M)
         if (not volume or not passage or not draft_revision
-                or f'revision {draft_revision.group(1)}' not in passage
+                or not re.search(r'\brevision ' + re.escape(draft_revision.group(1)) + r'(?![\w-])', passage)
                 or not all(section(self.draft, a) for a in ('P-01', 'P-02', 'P-03'))):
             return UNKNOWN
         issue = section(index, 'Q-01')
@@ -132,6 +136,14 @@ def main():
     print('[version conflict]', Simulation(index, draft.replace('Revision: draft-r2', 'Revision: draft-r1')).handoff())
     print('[missing parent]', Simulation(index.replace('## CH-01', '## CH-99'), draft).trace())
     print('[stale parent]', Simulation(index.replace('Current working arrangement, index-r3', 'Current working arrangement, index-r1'), draft).trace())
+    new_index = index.replace('draft-r2', 'draft-r3')
+    new_draft = draft.replace('draft-r2', 'draft-r3').replace(
+        'The key turned. The bolt did not move.', 'The key shifted. The bolt stayed still.')
+    updated = Simulation(new_index, new_draft, retired)
+    print('\n[synthetic r3 trace]\n' + updated.trace())
+    print('\n[synthetic r3 candidate]\n' + updated.trial(True))
+    print('\n[synthetic r3 new session]\n' + Simulation(new_index, new_draft).handoff())
+    print('\n[similar anchor]', Simulation(index, draft.replace('## P-02\n', '## P-020\n')).handoff())
 
 
 if __name__ == '__main__':
