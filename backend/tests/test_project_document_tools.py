@@ -119,6 +119,26 @@ class TestListProjectDocuments:
 
 
 class TestReadProjectDocument:
+    async def test_bell_house_current_source_is_read_through_project_tool(self, env):
+        fixtures = Path(__file__).resolve().parents[2] / "examples/fiction-workbench/fixtures"
+        rows = {}
+        for name in ("current-index.md", "current-draft.md"):
+            rows[name] = await _shelve(env, name=name, data=(fixtures / name).read_bytes())
+        runtime = _runtime(project_id=env.project["id"])
+        listing = json.loads(await _list_project_documents_impl(runtime, offset=0, limit=10))
+        assert {item["id"] for item in listing["documents"]} == {row["id"] for row in rows.values()}
+        read = {}
+        for name, row in rows.items():
+            read[name] = json.loads(await _read_project_document_impl(runtime, document_id=row["id"], offset=0, limit=20000))["content"]
+        assert "revision draft-r2" in read["current-index.md"]
+        assert "## R-01" in read["current-draft.md"]
+        assert "independent witness" in read["current-draft.md"]
+        assert "No emergency exception" in read["current-draft.md"]
+        assert "independent witness" not in read["current-index.md"]
+        assert await env.docs.trash(rows["current-draft.md"]["id"], user_id=_USER)
+        missing = json.loads(await _read_project_document_impl(runtime, document_id=rows["current-draft.md"]["id"], offset=0, limit=20000))
+        assert "error" in missing
+
     async def test_reads_a_text_document(self, env):
         row = await _shelve(env, name="notes.txt", data=b"hello shelf")
         result = json.loads(await _read_project_document_impl(_runtime(project_id=env.project["id"]), document_id=row["id"], offset=0, limit=100))

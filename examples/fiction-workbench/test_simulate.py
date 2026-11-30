@@ -1,0 +1,72 @@
+"""Behavior checks for the deterministic simulation, not model evaluations."""
+import unittest
+from simulate import FIXTURES, Simulation, UNKNOWN, section
+
+
+class SimulationTest(unittest.TestCase):
+    def setUp(self):
+        self.index = (FIXTURES / 'current-index.md').read_text()
+        self.draft = (FIXTURES / 'current-draft.md').read_text()
+
+    def test_rule_requires_read_and_current_revision(self):
+        s = Simulation(self.index, self.draft)
+        self.assertEqual(s.rule(), UNKNOWN)
+        self.assertTrue(s.open_draft())
+        self.assertIn(section(self.draft, 'R-01'), s.rule())
+        self.assertIn('draft-r2 R-01', s.rule())
+        self.assertIn('independent witness', s.rule())
+        self.assertIn('No emergency exception', s.rule())
+        bad = Simulation(self.index, self.draft.replace('Revision: draft-r2', 'Revision: draft-r1'))
+        self.assertFalse(bad.open_draft())
+        self.assertEqual(bad.rule(), UNKNOWN)
+        self.assertEqual(bad.trial(True), UNKNOWN)
+
+    def test_missing_draft_and_missing_anchor_stop(self):
+        self.assertEqual(Simulation(self.index).handoff(), UNKNOWN)
+        s = Simulation(self.index, self.draft.replace('## R-01', '## R-99'))
+        self.assertEqual(s.handoff(), UNKNOWN)
+        conflict = self.index.replace('revision draft-r2, paragraphs', 'revision draft-r1, paragraphs')
+        self.assertEqual(Simulation(conflict, self.draft).handoff(), UNKNOWN)
+
+    def test_analysis_and_trial_preserve_source_and_neighbors(self):
+        s = Simulation(self.index, self.draft)
+        snapshot = (FIXTURES / 'current-draft.md').read_bytes()
+        self.assertIn(section(self.draft, 'P-02'), s.read_passage())
+        self.assertEqual(s.trial(), 'No edit authorized.')
+        candidate = s.trial(True)
+        self.assertIn(section(self.draft, 'P-02'), candidate)
+        self.assertIn('candidate:', candidate)
+        self.assertEqual(s.draft, self.draft)
+        self.assertEqual(section(s.draft, 'P-01'), section(self.draft, 'P-01'))
+        self.assertEqual(section(s.draft, 'P-03'), section(self.draft, 'P-03'))
+        self.assertEqual((FIXTURES / 'current-draft.md').read_bytes(), snapshot)
+
+    def test_new_session_recovers_unresolved_and_anchor(self):
+        s = Simulation(self.index, self.draft)
+        result = s.handoff()
+        self.assertIn('draft-r2 R-01', result)
+        self.assertIn('Neither ending is accepted', result)
+        self.assertIn('P-01 to P-03', result)
+        self.assertIn('current-draft.md', s.reads)
+        self.assertIn('Candidate A:', s.endings())
+        self.assertIn('Candidate B:', s.endings())
+
+    def test_retired_attachment_cannot_replace_current(self):
+        old = "draft-r1: The keeper can open the bell alone."
+        s = Simulation(self.index, self.draft, old)
+        self.assertEqual(s.rule(), UNKNOWN)
+        s.open_draft()
+        self.assertNotIn(old, s.rule())
+        self.assertIn("retired attachment: " + old, s.compare_history())
+        self.assertEqual(Simulation(self.index, None, old).compare_history(), UNKNOWN)
+
+    def test_fixture_changes_are_not_prerecorded_answers(self):
+        changed = self.draft.replace('independent witness', 'unrelated observer')
+        s = Simulation(self.index, changed)
+        self.assertTrue(s.open_draft())
+        self.assertIn('unrelated observer', s.rule())
+        self.assertNotIn('independent witness', s.rule())
+
+
+if __name__ == '__main__':
+    unittest.main()

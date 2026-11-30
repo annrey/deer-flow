@@ -1,0 +1,115 @@
+"""Deterministic Bell House rehearsal, not a model or a DeerFlow agent."""
+from pathlib import Path
+import re
+
+FIXTURES = Path(__file__).resolve().parent / 'fixtures'
+UNKNOWN = 'Unknown: current evidence unavailable or conflicting; dependent action stopped.'
+
+
+def section(text, anchor):
+    match = re.search(r'^## ' + re.escape(anchor) + r'(?:[^\n]*)\n(.*?)(?=^## |\Z)', text, re.M | re.S)
+    return match.group(1).strip() if match else None
+
+
+class Simulation:
+    def __init__(self, index, draft=None, retired=None):
+        self.index, self.draft, self.retired = index, draft, retired
+        self.reads = []
+
+    def read_index(self):
+        self.reads.append('current-index.md')
+        return self.index
+
+    def open_draft(self):
+        self.read_index()
+        entry = section(self.index, 'D-01') or ''
+        expected = re.search(r'current-draft\.md, revision (draft-r\d+)', entry)
+        if self.draft is None or not expected:
+            return False
+        self.reads.append('current-draft.md')
+        revision = re.search(r'^Revision: (draft-r\d+)', self.draft, re.M)
+        return bool(revision and revision.group(1) == expected.group(1))
+
+    def rule(self):
+        if 'current-draft.md' not in self.reads:
+            return UNKNOWN
+        entry = section(self.index, 'D-01') or ''
+        expected = re.search(r'current-draft\.md, revision (draft-r\d+)', entry)
+        actual = re.search(r'^Revision: (draft-r\d+)', self.draft or '', re.M)
+        text = section(self.draft or '', 'R-01')
+        if not expected or not actual or expected.group(1) != actual.group(1) or not text:
+            return UNKNOWN
+        return f'{actual.group(1)} R-01: {text}'
+
+    def compare_history(self):
+        current = self.rule()
+        if current == UNKNOWN or not self.retired:
+            return UNKNOWN
+        return f"current: {current}\nretired attachment: {self.retired}"
+
+    def endings(self):
+        self.read_index()
+        text = section(self.index, 'V-01')
+        return (f'index-r2 V-01 (candidates): {text}\n'
+                'Simulation dependency questions: A — how would limited witness authority be established? '
+                'B — how would the bridge loss follow from the unchanged arrangement?') if text else UNKNOWN
+
+    def read_passage(self):
+        if not self.open_draft() or self.rule() == UNKNOWN:
+            return UNKNOWN
+        passage_entry = section(self.index, 'C-01') or ''
+        revision = re.search(r'^Revision: (draft-r\d+)', self.draft, re.M)
+        if not revision or f'revision {revision.group(1)}' not in passage_entry:
+            return UNKNOWN
+        parts = [section(self.draft, f'P-0{i}') for i in range(1, 4)]
+        if not all(parts):
+            return UNKNOWN
+        return ('\n'.join(f'P-0{i}: {p}' for i, p in enumerate(parts, 1)) +
+                '\nAnalysis check: P-02 juxtaposes a turning key and an unmoving bolt; '
+                'check whether the reader infers the door opened before P-03.')
+
+    def trial(self, allowed=False):
+        passage = self.read_passage()
+        if passage == UNKNOWN or not allowed:
+            return UNKNOWN if passage == UNKNOWN else 'No edit authorized.'
+        before = section(self.draft, 'P-02')
+        # A bounded punctuation candidate, not a write to the shelf.
+        after = before.replace('. ', ' — ', 1)
+        if after == before:
+            return 'No punctuation candidate available.'
+        return f'draft-r2 P-02 before: {before}\ndraft-r2 P-02 candidate: {after}'
+
+    def handoff(self):
+        if not self.open_draft() or self.rule() == UNKNOWN:
+            return UNKNOWN
+        index = self.read_index()
+        volume, passage = section(index, 'V-01'), section(index, 'C-01')
+        draft_revision = re.search(r'^Revision: (draft-r\d+)', self.draft, re.M)
+        if (not volume or not passage or not draft_revision
+                or f'revision {draft_revision.group(1)}' not in passage
+                or not all(section(self.draft, a) for a in ('P-01', 'P-02', 'P-03'))):
+            return UNKNOWN
+        return f'{self.rule()}\nindex-r2 V-01: {volume}\nindex-r2 C-01: {passage}'
+
+
+def main():
+    index = (FIXTURES / 'current-index.md').read_text()
+    draft = (FIXTURES / 'current-draft.md').read_text()
+    retired = 'Bell House draft-r1 (retired). R-01: The keeper can open the bell alone.'
+    sim = Simulation(index, draft, retired)
+    print('DETERMINISTIC SIMULATION — no model, no installed skill')
+    print('\n[book / volume]', sim.endings())
+    print('\n[without opening current draft]', sim.rule())
+    sim.open_draft()
+    print('\n[actual fixture reads]', ', '.join(sim.reads))
+    print('[rule]', sim.rule())
+    print('\n[explicit historical comparison]\n' + sim.compare_history())
+    print('\n[analysis only]\n' + sim.read_passage())
+    print('\n[trial with explicit permission]\n' + sim.trial(True))
+    print('\n[new session handoff]\n' + Simulation(index, draft).handoff())
+    print('\n[missing source]', Simulation(index).handoff())
+    print('[version conflict]', Simulation(index, draft.replace('Revision: draft-r2', 'Revision: draft-r1')).handoff())
+
+
+if __name__ == '__main__':
+    main()

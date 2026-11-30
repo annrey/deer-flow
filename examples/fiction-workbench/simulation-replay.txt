@@ -1,0 +1,31 @@
+DETERMINISTIC SIMULATION — no model, no installed skill
+
+[book / volume] index-r2 V-01 (candidates): Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+Simulation dependency questions: A — how would limited witness authority be established? B — how would the bridge loss follow from the unchanged arrangement?
+
+[without opening current draft] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+
+[actual fixture reads] current-index.md, current-index.md, current-draft.md
+[rule] draft-r2 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+
+[explicit historical comparison]
+current: draft-r2 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+retired attachment: Bell House draft-r1 (retired). R-01: The keeper can open the bell alone.
+
+[analysis only]
+P-01: The river had carried the lower stair away by dusk. Lin stood at the bell door with the key.
+P-02: The key turned. The bolt did not move.
+P-03: Behind her, the witness's lamp was still visible across the yard. Lin put the key back in her pocket and went to meet him.
+Analysis check: P-02 juxtaposes a turning key and an unmoving bolt; check whether the reader infers the door opened before P-03.
+
+[trial with explicit permission]
+draft-r2 P-02 before: The key turned. The bolt did not move.
+draft-r2 P-02 candidate: The key turned — The bolt did not move.
+
+[new session handoff]
+draft-r2 R-01: The bell can be opened only with the keeper and an independent witness present together. The keeper cannot open it alone. No emergency exception has been established.
+index-r2 V-01: Opening: a bridge keeper is ordered to monitor the bell. Candidate A: neighborhood witnesses gain limited authority. Candidate B: the town leaves the arrangement intact but loses a bridge. Neither ending is accepted.
+index-r2 C-01: Use current-draft.md, revision draft-r2, paragraphs P-01 to P-03. Do not treat the opening's unfinished ending or any alternative as canon.
+
+[missing source] Unknown: current evidence unavailable or conflicting; dependent action stopped.
+[version conflict] Unknown: current evidence unavailable or conflicting; dependent action stopped.
