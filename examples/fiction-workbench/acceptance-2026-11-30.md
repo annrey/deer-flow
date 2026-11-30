@@ -30,3 +30,13 @@
 ## Offline revision and anchor regression
 
 At `a7520a2a2` the r3 synthetic case reproduced a failed trace and incorrectly labeled the trial r2; a `P-020` heading also matched `P-02`. After the simulation-only fix, nine tests pass, including a consistent r2→r3 in-memory revision with changed paragraph content, an unchanged source fixture and neighbors, stale version references, and similar-anchor failure. The generated replay matches `python examples/fiction-workbench/simulate.py`. This remains deterministic simulation, not model or live acceptance.
+
+## Isolated author rollback rehearsal
+
+- On a separate overlay branch based on `9c5e3c40`, `python examples/fiction-workbench/rollback_rehearsal.py` produced [the replay](rollback-replay.txt), and its output matched a second execution byte-for-byte. Eleven tests passed with `python -m unittest discover -s examples/fiction-workbench -p 'test_*.py' -v`.
+- Unapproved proposal leaves the snapshot unchanged. Explicit simulated approval changes only P-02; restore creates r3 whose content equals r1, retaining r1 and r2. Stale proposal and restore after a later change both fail without writing. The reveal-order proposal changes CH-01 and S-01 only; event order, paragraph text and Q-01 remain fixed. A new process reopens the persistent sandbox and reads its pending question. The temporary sandbox is deleted after the run.
+- These are deterministic, isolated local operations, not a DeerFlow Project feature, a real author's approval, a model run, or M1/M2 acceptance. The mechanism uses a cooperative local file lock and does not claim distributed concurrency safety.
+
+## Pending proposals after restoration
+
+At `40073e845`, the replay reproduced p2 and p3 both displayed as pending after restoring r1's content to r3, although p2's r1 baseline prevented acceptance. The rehearsal now derives `reviewable` or `needs comparison` from the current revision while retaining the original pending record and question. A fresh r3 proposal with p2's intent is explicitly approved as r4; p2 remains unchanged and cannot be accepted. Twelve offline tests passed, and the updated replay matches a fresh run. This is still only the local synthetic rehearsal.

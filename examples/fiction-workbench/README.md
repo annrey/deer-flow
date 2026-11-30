@@ -34,3 +34,9 @@ cd backend && .venv/bin/python -m pytest tests/test_project_document_tools.py -q
 ```
 
 The [sample replay](simulation-replay.txt) is generated from the fixtures by `simulate.py`. It is a deliberately narrow deterministic harness, not an installed Skill, agent conversation, model response, or creative-quality evaluation. Its dependency questions and reading observation are test scaffolding. It requires an actual fixture read and matching revision before using R-01; missing or conflicting sources stop dependent actions. The Project tool suite separately exercises real repository and document-tool components, including the Bell House fixtures, without a model. The authenticated HTTP shelf checks and the blocked production Skill installation are recorded in the [acceptance receipt](acceptance-2026-11-30.md). None of these tests bypasses or satisfies installation security review.
+
+### Rehearse a decision and restoration
+
+Run `python examples/fiction-workbench/rollback_rehearsal.py` for the [sample replay](rollback-replay.txt), then `python -m unittest discover -s examples/fiction-workbench -p 'test_*.py' -v`. The rehearsal creates and removes a temporary synthetic sandbox; it never edits the shelf or source fixtures. A rhythm proposal affects P-02 while listing its neighbors; a separate reveal-order proposal changes the chapter/scene sketch while leaving events and paragraph text fixed. Approval and restoration are simulated, with stale-baseline checks and snapshots. Its single-file lock protects only participants using this rehearsal's protocol; it is not a production storage or security guarantee.
+
+This branch is an overlay on PR #1 (`codex/fiction-workbench`); it can be reviewed or discarded independently. After any merge, reverse a committed code change with a normal revert commit, not history rewriting. Git rollback is separate from the manuscript restoration demonstrated here.

@@ -1,0 +1,41 @@
+SYNTHETIC REHEARSAL — local sandbox, no DeerFlow rollback or model
+
+[rhythm candidate]
+--- P-02 before
++++ P-02 candidate
+@@ -1 +1 @@
+-The key turned. The bolt did not move.
++The key turned — The bolt did not move.
+Affected: P-01, P-02, P-03, S-01
+not approved; unchanged
+Explicit simulated author approval: r2
+Stale proposal refusal: proposal is stale or already accepted; no write
+Restore prior content as new revision: r3
+r1 == r3 content: True
+Reopened after restore: [('p2', 'needs comparison', 'Alternative pause?')]
+Compare old proposal against restored content:
+--- P-02 before
++++ P-02 candidate
+@@ -1 +1 @@
+-The key turned. The bolt did not move.
++Another candidate.
+Affected: P-02
+New proposal on current baseline: p3
+Explicit simulated author approval: r4
+Old proposal remains refused: proposal is stale or already accepted; no write
+
+[reveal candidate; events and paragraph text held fixed]
+--- S-01 before
++++ S-01 candidate
+@@ -1 +1 @@
+-Current working sketch, index-r3. Goal: Lin needs access to the bell; obstacle: the requirements in R-01. Event order: Lin reaches the door, tries the key, the bolt stays still, and she goes to the witness. Reveal order: the damaged stair and key appear first; the unmoving bolt follows; only then does the witness's lamp appear. Reader inference at P-02 is a question, not an established violation of R-01. Source: current-draft.md draft-r2 P-01–P-03. Parent: CH-01.
++Current working sketch, index-r3. Goal: Lin needs access to the bell; obstacle: the requirements in R-01. Event order: Lin reaches the door, tries the key, the bolt stays still, and she goes to the witness. Reveal order: the witness's lamp appears first; then the damaged stair and key; the unmoving bolt follows. Reader inference at P-02 is a question, not an established violation of R-01. Source: current-draft.md draft-r2 P-01–P-03. Parent: CH-01.
+--- CH-01 before
++++ CH-01 candidate
+@@ -1 +1 @@
+-Current working arrangement, index-r3. Link: B-01 → V-01 → CH-01 → S-01 → draft-r2 P-01–P-03. The chapter opens at the damaged stair and ends with Lin going to meet the witness. Its turn is from a possible solitary action to seeking the other person's presence; whether this becomes a volume turning point remains open under V-01.
++Current working arrangement, index-r3. Link: B-01 → V-01 → CH-01 → S-01 → draft-r2 P-01–P-03. The chapter opens at the damaged stair and ends with Lin going to meet the witness. Its turn is from a possible solitary action to seeking the other person's presence; whether this becomes a volume turning point remains open under V-01. Candidate reveal order is tracked in S-01.
+Affected: CH-01, S-01, P-01, P-02, P-03, Q-01
+Reopened pending: [('p2', 'needs comparison', 'Alternative pause?'), ('p4', 'reviewable', 'Would the lamp first change the question?')]
+Explicit simulated author approval: r5
+Concurrent-change refusal: current revision changed since review; no restore
